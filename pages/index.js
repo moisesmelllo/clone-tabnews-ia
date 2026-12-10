@@ -5,7 +5,7 @@ const Confetti = dynamic(() => import("react-confetti"), {
   ssr: false,
 });
 
-const staticHeader = <h1>🚧 Em Construção</h1>;
+const staticHeader = <h1>🚧 Home quebrada propositalmente</h1>;
 
 const StaticDescription = memo(function StaticDescription({ darkMode }) {
   return (
