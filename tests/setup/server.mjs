@@ -1,7 +1,10 @@
 import { spawn } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import net from "node:net";
+import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { parseEnv } from "node:util";
 
 const require = createRequire(import.meta.url);
 const HOST = "127.0.0.1";
@@ -92,10 +95,21 @@ async function stopServer(serverProcess) {
   }
 }
 
+function loadDevelopmentEnv() {
+  const envFilePath = path.join(process.cwd(), ".env.development");
+
+  if (!existsSync(envFilePath)) {
+    return {};
+  }
+
+  return parseEnv(readFileSync(envFilePath, "utf8"));
+}
+
 export async function setup(project) {
   const port = await getAvailablePort();
   const baseUrl = `http://${HOST}:${port}`;
   const nextBin = require.resolve("next/dist/bin/next");
+  const developmentEnv = loadDevelopmentEnv();
 
   const logs = [];
   const serverProcess = spawn(
@@ -105,6 +119,7 @@ export async function setup(project) {
       cwd: process.cwd(),
       detached: process.platform !== "win32",
       env: {
+        ...developmentEnv,
         ...process.env,
         NODE_ENV: "production",
       },
