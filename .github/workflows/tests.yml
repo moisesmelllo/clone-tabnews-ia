@@ -27,5 +27,19 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Subir serviços locais (PostgreSQL)
+        run: npm run services:up
+
+      - name: Aguardar PostgreSQL ficar disponível
+        run: |
+          for i in $(seq 1 30); do
+            if docker exec postgres-dev pg_isready --host localhost -U local_user -d local_db; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "PostgreSQL não ficou disponível a tempo."
+          exit 1
+
       - name: Executar testes
         run: npm test
